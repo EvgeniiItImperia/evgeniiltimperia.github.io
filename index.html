@@ -3,151 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Перенаправление...</title>
-    <!-- Подключаем современный шрифт -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Подключение</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         body {
             margin: 0;
-            padding: 0;
             font-family: 'Inter', sans-serif;
-            background-color: #f8f9fa;
+            background-color: #f0f2f5;
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
-            color: #333;
-        }
-
-        .top-left-text {
-            position: absolute;
-            top: 20px;
-            left: 30px;
-            font-size: 18px;
-            color: #555;
         }
 
         .card {
             background-color: #ffffff;
             width: 90%;
-            max-width: 380px;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-            padding: 30px;
+            max-width: 400px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            padding: 40px;
             text-align: center;
         }
 
-        .app-header {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
         .app-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
-            object-fit: cover;
-            border: 1px solid #eee; 
-            background-color: #f4f4f4; /* Серый фон, если картинка не загрузилась */
-        }
-
-        .app-name {
-            font-size: 20px;
-            font-weight: 600;
-        }
-
-        .description {
-            font-size: 14px;
-            color: #666;
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
             margin-bottom: 20px;
-            line-height: 1.5;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
         }
 
-        .timer-container {
-            margin: 20px 0;
-            font-size: 16px;
-            color: #555;
-        }
-
-        .timer-number {
-            font-size: 28px;
-            font-weight: 700;
-            color: #007bff; 
-        }
-
-        .hint {
-            font-size: 12px;
-            color: #999;
-            margin-bottom: 20px;
-        }
+        h1 { margin: 0 0 10px 0; font-size: 24px; color: #1a1a1a; }
+        p { color: #666; margin-bottom: 30px; font-size: 16px; }
 
         .btn-import {
             background-color: #007bff;
             color: white;
             border: none;
-            border-radius: 6px;
-            padding: 12px 24px;
-            font-size: 14px;
-            font-weight: 500;
+            border-radius: 12px;
+            padding: 18px 30px;
+            font-size: 18px;
+            font-weight: 700;
             cursor: pointer;
-            transition: background-color 0.2s;
             width: 100%;
+            transition: transform 0.2s, background-color 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
         }
 
         .btn-import:hover {
             background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .btn-import:active {
+            transform: translateY(0);
         }
     </style>
 </head>
 <body>
 
-    <div class="top-left-text">Перенаправление...</div>
-
     <div class="card">
-        <div class="app-header">
-            <!-- Иконка приложения -->
-            <img src="default-icon.png" alt="" class="app-icon" id="icon-image" onerror="this.style.display='none'">
-            <span class="app-name" id="app-title">VPN Клиент</span>
-        </div>
+        <img src="default-icon.png" alt="Icon" class="app-icon" id="icon-image" onerror="this.style.display='none'">
+        <h1 id="app-title">VPN Клиент</h1>
+        <p>Нажмите кнопку ниже, чтобы открыть приложение и импортировать настройки.</p>
 
-        <div class="description">
-            Перенаправление в <span id="app-title-text" style="font-weight: 600;">VPN Клиент</span>...<br><br>
-            Вы будете автоматически перенаправлены через
-        </div>
-
-        <div class="timer-container">
-            <span class="timer-number" id="timer">7</span> секунд
-        </div>
-
-        <div class="hint">
-            Если этого не произошло, нажмите кнопку ниже.
-        </div>
-
-        <button class="btn-import" id="import-btn">Импортировать</button>
+        <button class="btn-import" id="import-btn">Открыть приложение</button>
     </div>
 
     <script>
-        // 1. Получаем ссылку из параметра ?redirect_to=
-        // URLSearchParams АВТОМАТИЧЕСКИ расшифровывает %3A%2F%2F обратно в ://
         const urlParams = new URLSearchParams(window.location.search);
-        let REDIRECT_URL = urlParams.get('redirect_to');
+        let REDIRECT_URL = urlParams.get('redirect_to') || "hiddify://"; 
 
-        // Защита: если кто-то зашел по прямой ссылке без параметра, чтобы скрипт не сломался
-        if (!REDIRECT_URL) {
-            REDIRECT_URL = "hiddify://"; 
-        }
-
-        // 2. Дефолтные значения (если клиент непонятен)
-        let APP_NAME = "Приложение";
-        let ICON_PATH = "default-icon.png"; 
-
-        // 3. АНАЛИЗ ССЫЛКИ И ВЫБОР КЛИЕНТА
-        // Переводим ссылку в нижний регистр, чтобы не было ошибок (Hiddify vs hiddify)
+        // Определение названия и иконки
         const urlLower = REDIRECT_URL.toLowerCase();
-        
+        let APP_NAME = "VPN Клиент";
+        let ICON_PATH = "default-icon.png";
+
         if (urlLower.startsWith('v2ray')) {
             APP_NAME = "v2RayTun";
             ICON_PATH = "v2ray.png";
@@ -159,40 +91,13 @@
             ICON_PATH = "streisand.png";
         }
 
-        // 4. Настройка таймера
-        let timeLeft = 7;
-
-        // --- ПРИМЕНЕНИЕ НАСТРОЕК К HTML ---
         document.getElementById('app-title').innerText = APP_NAME;
-        document.getElementById('app-title-text').innerText = APP_NAME;
         document.getElementById('icon-image').src = ICON_PATH;
 
-        const timerElement = document.getElementById('timer');
-        const importBtn = document.getElementById('import-btn');
-
-        // Функция редиректа
-        function doRedirect() {
-            // Браузер поймет эту ссылку (например: hiddify://install-sub/?url=...) 
-            // и предложит открыть соответствующее приложение
+        // Обработка клика
+        document.getElementById('import-btn').addEventListener('click', () => {
             window.location.href = REDIRECT_URL;
-        }
-
-        // Запуск обратного отсчета
-        const countdownInterval = setInterval(() => {
-            timeLeft--;
-            timerElement.innerText = timeLeft;
-
-            if (timeLeft <= 0) {
-                clearInterval(countdownInterval);
-                doRedirect();
-            }
-        }, 1000);
-
-        // Ручная кнопка "Импортировать"
-        importBtn.addEventListener('click', () => {
-            doRedirect();
         });
     </script>
-
 </body>
 </html>
