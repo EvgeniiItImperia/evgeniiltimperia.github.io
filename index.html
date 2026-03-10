@@ -11,7 +11,7 @@
             margin: 0;
             padding: 0;
             font-family: 'Inter', sans-serif;
-            background-color: #f8f9fa; /* Светло-серый фон */
+            background-color: #f8f9fa;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -19,7 +19,6 @@
             color: #333;
         }
 
-        /* Надпись в левом верхнем углу */
         .top-left-text {
             position: absolute;
             top: 20px;
@@ -28,7 +27,6 @@
             color: #555;
         }
 
-        /* Карточка по центру */
         .card {
             background-color: #ffffff;
             width: 90%;
@@ -39,7 +37,6 @@
             text-align: center;
         }
 
-        /* Шапка с иконкой и названием */
         .app-header {
             display: flex;
             align-items: center;
@@ -53,8 +50,8 @@
             height: 40px;
             border-radius: 8px;
             object-fit: cover;
-            /* Рамка на случай, если картинка белая */
             border: 1px solid #eee; 
+            background-color: #f4f4f4; /* Серый фон, если картинка не загрузилась */
         }
 
         .app-name {
@@ -62,7 +59,6 @@
             font-weight: 600;
         }
 
-        /* Тексты внутри карточки */
         .description {
             font-size: 14px;
             color: #666;
@@ -76,11 +72,10 @@
             color: #555;
         }
 
-        /* Синяя цифра таймера */
         .timer-number {
             font-size: 28px;
             font-weight: 700;
-            color: #007bff; /* Синий цвет как на видео */
+            color: #007bff; 
         }
 
         .hint {
@@ -89,7 +84,6 @@
             margin-bottom: 20px;
         }
 
-        /* Кнопка */
         .btn-import {
             background-color: #007bff;
             color: white;
@@ -114,13 +108,13 @@
 
     <div class="card">
         <div class="app-header">
-            <!-- СЮДА ПОДГРУЗИТЕ ВАШУ КАРТИНКУ -->
-            <img src="icon.png" alt="App Icon" class="app-icon" id="icon-image">
-            <span class="app-name" id="app-title">Hiddify</span>
+            <!-- Иконка приложения -->
+            <img src="default-icon.png" alt="" class="app-icon" id="icon-image" onerror="this.style.display='none'">
+            <span class="app-name" id="app-title">VPN Клиент</span>
         </div>
 
         <div class="description">
-            Перенаправление в <span id="app-title-text">Hiddify</span>...<br><br>
+            Перенаправление в <span id="app-title-text" style="font-weight: 600;">VPN Клиент</span>...<br><br>
             Вы будете автоматически перенаправлены через
         </div>
 
@@ -136,55 +130,54 @@
     </div>
 
     <script>
-        // 1. Получаем ссылку из адресной строки (параметр ?redirect_to=)
+        // 1. Получаем ссылку из параметра ?redirect_to=
+        // URLSearchParams АВТОМАТИЧЕСКИ расшифровывает %3A%2F%2F обратно в ://
         const urlParams = new URLSearchParams(window.location.search);
         let REDIRECT_URL = urlParams.get('redirect_to');
 
-        // Если кто-то зашел без параметра, задаем ссылку по умолчанию (чтобы не было ошибки)
+        // Защита: если кто-то зашел по прямой ссылке без параметра, чтобы скрипт не сломался
         if (!REDIRECT_URL) {
-            REDIRECT_URL = "v2raytun://import/ВАША_ДЕФОЛТНАЯ_ССЫЛКА";
+            REDIRECT_URL = "hiddify://"; 
         }
 
-        // 2. Настройки по умолчанию
-        let APP_NAME = "VPN Клиент";
+        // 2. Дефолтные значения (если клиент непонятен)
+        let APP_NAME = "Приложение";
         let ICON_PATH = "default-icon.png"; 
 
-        // 3. АВТООПРЕДЕЛЕНИЕ КЛИЕНТА
-        // Скрипт смотрит на начало ссылки и сам подставляет нужную иконку и название
+        // 3. АНАЛИЗ ССЫЛКИ И ВЫБОР КЛИЕНТА
+        // Переводим ссылку в нижний регистр, чтобы не было ошибок (Hiddify vs hiddify)
         const urlLower = REDIRECT_URL.toLowerCase();
         
         if (urlLower.startsWith('v2ray')) {
             APP_NAME = "v2RayTun";
-            ICON_PATH = "v2ray.png"; // Загрузите картинку с таким именем
+            ICON_PATH = "v2ray.png";
         } else if (urlLower.startsWith('hiddify')) {
             APP_NAME = "Hiddify";
-            ICON_PATH = "hiddify.png"; // Загрузите картинку с таким именем
+            ICON_PATH = "hiddify.png";
         } else if (urlLower.startsWith('streisand')) {
             APP_NAME = "Streisand";
-            ICON_PATH = "streisand.png"; // Загрузите картинку с таким именем
+            ICON_PATH = "streisand.png";
         }
 
-        // 4. Время таймера (в секундах)
+        // 4. Настройка таймера
         let timeLeft = 7;
 
-        // =============================================
-
-        // Применяем настройки к странице
+        // --- ПРИМЕНЕНИЕ НАСТРОЕК К HTML ---
         document.getElementById('app-title').innerText = APP_NAME;
         document.getElementById('app-title-text').innerText = APP_NAME;
-        
-        // Пытаемся загрузить иконку. Если ее нет, картинка просто будет пустой
         document.getElementById('icon-image').src = ICON_PATH;
 
         const timerElement = document.getElementById('timer');
         const importBtn = document.getElementById('import-btn');
 
-        // Функция перенаправления
+        // Функция редиректа
         function doRedirect() {
+            // Браузер поймет эту ссылку (например: hiddify://install-sub/?url=...) 
+            // и предложит открыть соответствующее приложение
             window.location.href = REDIRECT_URL;
         }
 
-        // Запуск таймера
+        // Запуск обратного отсчета
         const countdownInterval = setInterval(() => {
             timeLeft--;
             timerElement.innerText = timeLeft;
@@ -195,7 +188,7 @@
             }
         }, 1000);
 
-        // Перенаправление по клику на кнопку
+        // Ручная кнопка "Импортировать"
         importBtn.addEventListener('click', () => {
             doRedirect();
         });
