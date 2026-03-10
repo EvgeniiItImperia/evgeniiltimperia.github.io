@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Перенаправление...</title>
+    <!-- Подключаем современный шрифт -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa; /* Светло-серый фон */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #333;
+        }
+
+        /* Надпись в левом верхнем углу */
+        .top-left-text {
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            font-size: 18px;
+            color: #555;
+        }
+
+        /* Карточка по центру */
+        .card {
+            background-color: #ffffff;
+            width: 90%;
+            max-width: 380px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            text-align: center;
+        }
+
+        /* Шапка с иконкой и названием */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .app-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            object-fit: cover;
+            /* Рамка на случай, если картинка белая */
+            border: 1px solid #eee; 
+        }
+
+        .app-name {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        /* Тексты внутри карточки */
+        .description {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .timer-container {
+            margin: 20px 0;
+            font-size: 16px;
+            color: #555;
+        }
+
+        /* Синяя цифра таймера */
+        .timer-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #007bff; /* Синий цвет как на видео */
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 20px;
+        }
+
+        /* Кнопка */
+        .btn-import {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            width: 100%;
+        }
+
+        .btn-import:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-left-text">Перенаправление...</div>
+
+    <div class="card">
+        <div class="app-header">
+            <!-- СЮДА ПОДГРУЗИТЕ ВАШУ КАРТИНКУ -->
+            <img src="icon.png" alt="App Icon" class="app-icon" id="icon-image">
+            <span class="app-name" id="app-title">Hiddify</span>
+        </div>
+
+        <div class="description">
+            Перенаправление в <span id="app-title-text">Hiddify</span>...<br><br>
+            Вы будете автоматически перенаправлены через
+        </div>
+
+        <div class="timer-container">
+            <span class="timer-number" id="timer">7</span> секунд
+        </div>
+
+        <div class="hint">
+            Если этого не произошло, нажмите кнопку ниже.
+        </div>
+
+        <button class="btn-import" id="import-btn">Импортировать</button>
+    </div>
+
+    <script>
+        // 1. Получаем ссылку из адресной строки (параметр ?redirect_to=)
+        const urlParams = new URLSearchParams(window.location.search);
+        let REDIRECT_URL = urlParams.get('redirect_to');
+
+        // Если кто-то зашел без параметра, задаем ссылку по умолчанию (чтобы не было ошибки)
+        if (!REDIRECT_URL) {
+            REDIRECT_URL = "v2raytun://import/ВАША_ДЕФОЛТНАЯ_ССЫЛКА";
+        }
+
+        // 2. Настройки по умолчанию
+        let APP_NAME = "VPN Клиент";
+        let ICON_PATH = "default-icon.png"; 
+
+        // 3. АВТООПРЕДЕЛЕНИЕ КЛИЕНТА
+        // Скрипт смотрит на начало ссылки и сам подставляет нужную иконку и название
+        const urlLower = REDIRECT_URL.toLowerCase();
+        
+        if (urlLower.startsWith('v2ray')) {
+            APP_NAME = "v2RayTun";
+            ICON_PATH = "v2ray.png"; // Загрузите картинку с таким именем
+        } else if (urlLower.startsWith('hiddify')) {
+            APP_NAME = "Hiddify";
+            ICON_PATH = "hiddify.png"; // Загрузите картинку с таким именем
+        } else if (urlLower.startsWith('streisand')) {
+            APP_NAME = "Streisand";
+            ICON_PATH = "streisand.png"; // Загрузите картинку с таким именем
+        }
+
+        // 4. Время таймера (в секундах)
+        let timeLeft = 7;
+
+        // =============================================
+
+        // Применяем настройки к странице
+        document.getElementById('app-title').innerText = APP_NAME;
+        document.getElementById('app-title-text').innerText = APP_NAME;
+        
+        // Пытаемся загрузить иконку. Если ее нет, картинка просто будет пустой
+        document.getElementById('icon-image').src = ICON_PATH;
+
+        const timerElement = document.getElementById('timer');
+        const importBtn = document.getElementById('import-btn');
+
+        // Функция перенаправления
+        function doRedirect() {
+            window.location.href = REDIRECT_URL;
+        }
+
+        // Запуск таймера
+        const countdownInterval = setInterval(() => {
+            timeLeft--;
+            timerElement.innerText = timeLeft;
+
+            if (timeLeft <= 0) {
+                clearInterval(countdownInterval);
+                doRedirect();
+            }
+        }, 1000);
+
+        // Перенаправление по клику на кнопку
+        importBtn.addEventListener('click', () => {
+            doRedirect();
+        });
+    </script>
+
+</body>
+</html>
